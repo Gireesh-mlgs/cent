@@ -1,0 +1,54 @@
+import cors from "cors";
+import express, { type ErrorRequestHandler } from "express";
+import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
+import { env } from "./config/env.js";
+
+export const app = express();
+
+app.disable("x-powered-by");
+if (env.TRUST_PROXY === "1") app.set("trust proxy", 1);
+
+app.use(helmet());
+app.use(cors({
+  origin: env.CLIENT_ORIGIN,
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
+  credentials: false,
+}));
+app.use(express.json({ limit: "32kb", strict: true }));
+
+app.use(rateLimit({
+  windowMs: 60_000,
+  limit: 120,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: { code: "RATE_LIMITED", message: "Too many requests. Try again shortly." } },
+}));
+
+app.get("/api/v1/health", (_req, res) => {
+  res.status(200).json({
+    status: "ok",
+    service: "cent-api",
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.use((_req, res) => {
+  res.status(404).json({
+    error: { code: "NOT_FOUND", message: "The requested API endpoint does not exist." },
+  });
+});
+
+const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  const status = typeof err?.status === "number" ? err.status : 500;
+  if (status >= 500) console.error("Unhandled API error:", err);
+  res.status(status).json({
+    error: {
+      code: status >= 500 ? "INTERNAL_ERROR" : "BAD_REQUEST",
+      message: status >= 500 ? "An unexpected error occurred." : "The request could not be processed.",
+    },
+  });
+};
+
+app.use(errorHandler);
