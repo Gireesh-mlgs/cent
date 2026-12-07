@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { app } from "../dist/app.js";
+
+let server;
+let baseUrl;
+
+before(async () => {
+  server = app.listen(0);
+  await new Promise((resolve, reject) => {
+    server.once("listening", resolve);
+    server.once("error", reject);
+  });
+  const address = server.address();
+  if (!address || typeof address === "string") throw new Error("Test server did not bind to a TCP port");
+  baseUrl = `http://127.0.0.1:${address.port}`;
+});
+
+after(async () => {
+  if (server) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+});
+
+describe("Cent API baseline", () => {
+  it("exposes a versioned health response", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.status, "ok");
+    assert.equal(body.service, "cent-api");
+    assert.ok(Number.isNaN(Date.parse(body.timestamp)) === false);
+  });
+
+  it("sets security headers and hides the Express signature", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`);
+    assert.equal(response.headers.get("x-powered-by"), null);
+    assert.ok(response.headers.has("x-content-type-options"));
+    assert.ok(response.headers.has("content-security-policy"));
+  });
+
+  it("returns a stable JSON 404 envelope", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/does-not-exist`);
+    const body = await response.json();
+    assert.equal(response.status, 404);
+    assert.deepEqual(body, {
+      error: { code: "NOT_FOUND", message: "The requested API endpoint does not exist." },
+    });
+  });
+
+  it("rejects malformed JSON with a client error", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{invalid",
+    });
+    assert.equal(response.status, 400);
+    const body = await response.json();
+    assert.equal(body.error.code, "BAD_REQUEST");
+  });
+
+  it("rejects JSON payloads above the configured 32kb limit", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ value: "x".repeat(33_000) }),
+    });
+    assert.equal(response.status, 413);
+    const body = await response.json();
+    assert.equal(body.error.code, "BAD_REQUEST");
+  });
+});
