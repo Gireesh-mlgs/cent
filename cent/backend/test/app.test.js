@@ -67,4 +67,33 @@ describe("Cent API baseline", () => {
     const body = await response.json();
     assert.equal(body.error.code, "BAD_REQUEST");
   });
+
+  it("allows the configured frontend origin in CORS responses", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`, {
+      headers: { origin: "http://localhost:3000" },
+    });
+    assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000");
+  });
+
+  it("answers preflight requests with the supported API headers", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`, {
+      method: "OPTIONS",
+      headers: {
+        origin: "http://localhost:3000",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type,idempotency-key",
+      },
+    });
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000");
+    assert.match(response.headers.get("access-control-allow-methods") ?? "", /POST/);
+    assert.match(response.headers.get("access-control-allow-headers") ?? "", /Idempotency-Key/i);
+  });
+
+  it("does not grant CORS access to an unconfigured origin", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`, {
+      headers: { origin: "https://untrusted.example" },
+    });
+    assert.equal(response.headers.get("access-control-allow-origin"), null);
+  });
 });
