@@ -1,0 +1,35 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cent/backend/**"
+      - ".github/workflows/cent-backend-ci.yml"
+  pull_request:
+    paths:
+      - "cent/backend/**"
+      - ".github/workflows/cent-backend-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cent/backend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install backend dependencies
+        run: npm install
+      - name: Build and run regression tests
+        run: npm test
+      - name: Verify strict TypeScript types
+        run: npm run typecheck
