@@ -27,7 +27,11 @@ The API defaults to `http://localhost:4000`.
 - `npm run dev` — development server with reload
 - `npm run build` — compile TypeScript to `dist/`
 - `npm run typecheck` — strict TypeScript validation
-- `npm test` — Node test runner
+- `npm test` — compile the API and run HTTP regression tests with Node's test runner
+
+## Automated verification
+
+GitHub Actions runs the backend test suite and strict TypeScript check on pushes and pull requests that touch `cent/backend/**`. The tests cover the health contract, security headers, stable 404 responses, malformed JSON handling, and the 32kb request-body limit.
 
 ## Security baseline
 
