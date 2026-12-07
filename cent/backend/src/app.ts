@@ -11,7 +11,9 @@ if (env.TRUST_PROXY === "1") app.set("trust proxy", 1);
 
 app.use(helmet());
 app.use(cors({
-  origin: env.CLIENT_ORIGIN,
+  origin: (origin, callback) => {
+    callback(null, origin === env.CLIENT_ORIGIN ? env.CLIENT_ORIGIN : false);
+  },
   methods: ["GET", "POST", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
   credentials: false,
