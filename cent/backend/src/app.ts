@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import cors from "cors";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
@@ -8,6 +9,11 @@ export const app = express();
 
 app.disable("x-powered-by");
 if (env.TRUST_PROXY === "1") app.set("trust proxy", 1);
+
+app.use((_req, res, next) => {
+  res.setHeader("X-Request-Id", randomUUID());
+  next();
+});
 
 app.use(helmet());
 app.use(cors({
@@ -42,9 +48,10 @@ app.use((_req, res) => {
   });
 });
 
-const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   const status = typeof err?.status === "number" ? err.status : 500;
-  if (status >= 500) console.error("Unhandled API error:", err);
+  const requestId = res.getHeader("X-Request-Id");
+  if (status >= 500) console.error("Unhandled API error:", { requestId, error: err });
   res.status(status).json({
     error: {
       code: status >= 500 ? "INTERNAL_ERROR" : "BAD_REQUEST",

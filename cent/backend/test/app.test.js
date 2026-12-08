@@ -37,6 +37,16 @@ describe("Cent API baseline", () => {
     assert.ok(response.headers.has("content-security-policy"));
   });
 
+  it("assigns a unique server-generated request ID to each response", async () => {
+    const first = await fetch(`${baseUrl}/api/v1/health`);
+    const second = await fetch(`${baseUrl}/api/v1/health`);
+    const firstId = first.headers.get("x-request-id");
+    const secondId = second.headers.get("x-request-id");
+    assert.match(firstId ?? "", /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    assert.ok(secondId);
+    assert.notEqual(firstId, secondId);
+  });
+
   it("returns a stable JSON 404 envelope", async () => {
     const response = await fetch(`${baseUrl}/api/v1/does-not-exist`);
     const body = await response.json();
@@ -44,6 +54,7 @@ describe("Cent API baseline", () => {
     assert.deepEqual(body, {
       error: { code: "NOT_FOUND", message: "The requested API endpoint does not exist." },
     });
+    assert.ok(response.headers.get("x-request-id"));
   });
 
   it("rejects malformed JSON with a client error", async () => {
@@ -55,6 +66,7 @@ describe("Cent API baseline", () => {
     assert.equal(response.status, 400);
     const body = await response.json();
     assert.equal(body.error.code, "BAD_REQUEST");
+    assert.ok(response.headers.get("x-request-id"));
   });
 
   it("rejects JSON payloads above the configured 32kb limit", async () => {
@@ -88,6 +100,7 @@ describe("Cent API baseline", () => {
     assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000");
     assert.match(response.headers.get("access-control-allow-methods") ?? "", /POST/);
     assert.match(response.headers.get("access-control-allow-headers") ?? "", /Idempotency-Key/i);
+    assert.ok(response.headers.get("x-request-id"));
   });
 
   it("does not grant CORS access to an unconfigured origin", async () => {
