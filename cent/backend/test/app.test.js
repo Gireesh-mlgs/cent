@@ -96,4 +96,21 @@ describe("Cent API baseline", () => {
     });
     assert.equal(response.headers.get("access-control-allow-origin"), null);
   });
+
+  it("returns a server-generated UUID request ID", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`, {
+      headers: { "x-request-id": "caller-controlled-id" },
+    });
+    const requestId = response.headers.get("x-request-id");
+    assert.match(requestId ?? "", /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    assert.notEqual(requestId, "caller-controlled-id");
+  });
+
+  it("generates a distinct request ID for each response", async () => {
+    const first = await fetch(`${baseUrl}/api/v1/health`);
+    const second = await fetch(`${baseUrl}/api/v1/health`);
+    assert.ok(first.headers.get("x-request-id"));
+    assert.ok(second.headers.get("x-request-id"));
+    assert.notEqual(first.headers.get("x-request-id"), second.headers.get("x-request-id"));
+  });
 });
