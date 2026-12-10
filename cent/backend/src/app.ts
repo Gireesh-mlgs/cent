@@ -47,7 +47,11 @@ app.get("/api/v1/health", (_req, res) => {
 
 app.use((_req, res) => {
   res.status(404).json({
-    error: { code: "NOT_FOUND", message: "The requested API endpoint does not exist." },
+    error: {
+      code: "NOT_FOUND",
+      message: "The requested API endpoint does not exist.",
+      requestId: res.locals.requestId as string,
+    },
   });
 });
 
