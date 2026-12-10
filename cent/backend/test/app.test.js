@@ -37,12 +37,18 @@ describe("Cent API baseline", () => {
     assert.ok(response.headers.has("content-security-policy"));
   });
 
-  it("returns a stable JSON 404 envelope", async () => {
+  it("returns a stable JSON 404 envelope with its request correlation ID", async () => {
     const response = await fetch(`${baseUrl}/api/v1/does-not-exist`);
     const body = await response.json();
+    const headerRequestId = response.headers.get("x-request-id");
     assert.equal(response.status, 404);
+    assert.match(headerRequestId ?? "", /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     assert.deepEqual(body, {
-      error: { code: "NOT_FOUND", message: "The requested API endpoint does not exist." },
+      error: {
+        code: "NOT_FOUND",
+        message: "The requested API endpoint does not exist.",
+        requestId: headerRequestId,
+      },
     });
   });
 
