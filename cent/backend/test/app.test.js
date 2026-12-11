@@ -119,4 +119,21 @@ describe("Cent API baseline", () => {
     assert.ok(second.headers.get("x-request-id"));
     assert.notEqual(first.headers.get("x-request-id"), second.headers.get("x-request-id"));
   });
+
+  it("includes the response request ID in rate-limit error envelopes", async () => {
+    let limitedResponse;
+    for (let attempt = 0; attempt < 125; attempt += 1) {
+      const response = await fetch(`${baseUrl}/api/v1/health`);
+      if (response.status === 429) {
+        limitedResponse = response;
+        break;
+      }
+    }
+
+    assert.ok(limitedResponse, "expected the per-IP request limit to be enforced");
+    const body = await limitedResponse.json();
+    assert.equal(body.error.code, "RATE_LIMITED");
+    assert.equal(body.error.requestId, limitedResponse.headers.get("x-request-id"));
+    assert.match(body.error.requestId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  });
 });

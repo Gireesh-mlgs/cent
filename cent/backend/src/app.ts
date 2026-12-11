@@ -34,7 +34,15 @@ app.use(rateLimit({
   limit: 120,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  message: { error: { code: "RATE_LIMITED", message: "Too many requests. Try again shortly." } },
+  handler: (_req, res) => {
+    res.status(429).json({
+      error: {
+        code: "RATE_LIMITED",
+        message: "Too many requests. Try again shortly.",
+        requestId: res.locals.requestId as string,
+      },
+    });
+  },
 }));
 
 app.get("/api/v1/health", (_req, res) => {
