@@ -52,26 +52,30 @@ describe("Cent API baseline", () => {
     });
   });
 
-  it("rejects malformed JSON with a client error", async () => {
+  it("returns a specific client error contract for malformed JSON", async () => {
     const response = await fetch(`${baseUrl}/api/v1/health`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: "{invalid",
     });
-    assert.equal(response.status, 400);
     const body = await response.json();
-    assert.equal(body.error.code, "BAD_REQUEST");
+    assert.equal(response.status, 400);
+    assert.equal(body.error.code, "INVALID_JSON");
+    assert.equal(body.error.message, "The request body contains invalid JSON.");
+    assert.equal(body.error.requestId, response.headers.get("x-request-id"));
   });
 
-  it("rejects JSON payloads above the configured 32kb limit", async () => {
+  it("returns a specific client error contract when JSON exceeds the configured 32kb limit", async () => {
     const response = await fetch(`${baseUrl}/api/v1/health`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ value: "x".repeat(33_000) }),
     });
-    assert.equal(response.status, 413);
     const body = await response.json();
-    assert.equal(body.error.code, "BAD_REQUEST");
+    assert.equal(response.status, 413);
+    assert.equal(body.error.code, "PAYLOAD_TOO_LARGE");
+    assert.equal(body.error.message, "The request body exceeds the allowed size.");
+    assert.equal(body.error.requestId, response.headers.get("x-request-id"));
   });
 
   it("allows the configured frontend origin in CORS responses", async () => {
