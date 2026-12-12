@@ -64,15 +64,34 @@ app.use((_req, res) => {
 });
 
 const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  const status = typeof err?.status === "number" ? err.status : 500;
+  const errorType = typeof err?.type === "string" ? err.type : undefined;
+  const parserError = errorType === "entity.parse.failed" || errorType === "entity.too.large";
+  const status = parserError
+    ? errorType === "entity.too.large" ? 413 : 400
+    : typeof err?.status === "number" && err.status >= 400 && err.status < 500
+      ? err.status
+      : 500;
   const requestId = res.locals.requestId as string | undefined;
   if (status >= 500) {
     console.error("Unhandled API error", { requestId, error: err });
   }
+
+  const code = errorType === "entity.too.large"
+    ? "PAYLOAD_TOO_LARGE"
+    : errorType === "entity.parse.failed"
+      ? "INVALID_JSON"
+      : status >= 500 ? "INTERNAL_ERROR" : "BAD_REQUEST";
+
   res.status(status).json({
     error: {
-      code: status >= 500 ? "INTERNAL_ERROR" : "BAD_REQUEST",
-      message: status >= 500 ? "An unexpected error occurred." : "The request could not be processed.",
+      code,
+      message: code === "PAYLOAD_TOO_LARGE"
+        ? "The request body exceeds the allowed size."
+        : code === "INVALID_JSON"
+          ? "The request body contains invalid JSON."
+          : status >= 500
+            ? "An unexpected error occurred."
+            : "The request could not be processed.",
       ...(requestId ? { requestId } : {}),
     },
   });
