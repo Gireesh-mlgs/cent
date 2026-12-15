@@ -1,7 +1,8 @@
-import { app } from "./app.js";
+import { createHttpServer } from "./http-server.js";
 import { env } from "./config/env.js";
 
-const server = app.listen(env.PORT, () => {
+const server = createHttpServer();
+server.listen(env.PORT, () => {
   console.info(`Cent API listening on port ${env.PORT} (${env.NODE_ENV})`);
 });
 
