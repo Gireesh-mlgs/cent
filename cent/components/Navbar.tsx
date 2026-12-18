@@ -2,31 +2,24 @@ import Link from "next/link";
 
 export default function Navbar() {
   return (
-    <header className="w-full border-b border-gray-200 bg-white">
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-
-        {/* Left */}
-        <Link href="/" className="text-xl font-semibold">
-          Cent
+    <header className="sticky top-0 z-30 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-6">
+        <Link href="/" aria-label="Cent home" className="text-2xl font-bold tracking-tight text-slate-950">
+          cent<span className="text-blue-600">.</span>
         </Link>
 
-        {/* Center */}
-        <nav className="hidden md:flex gap-6 text-sm text-gray-600">
-          <Link href="#" className="hover:text-black">Send money</Link>
-          <Link href="#" className="hover:text-black">Pricing</Link>
-          <Link href="#" className="hover:text-black">Help</Link>
+        <nav aria-label="Main navigation" className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+          <Link href="/send-money" className="transition hover:text-blue-600">Send money</Link>
+          <Link href="/#calculator" className="transition hover:text-blue-600">Calculator</Link>
+          <Link href="/#help" className="transition hover:text-blue-600">How it works</Link>
         </nav>
 
-        {/* Right */}
-        <div className="flex items-center gap-4">
-          <Link href="#" className="text-sm hover:underline">
-            Log in
-          </Link>
-          <button className="bg-blue-600 text-white text-sm px-4 py-2 rounded-full hover:bg-blue-700">
-            Get started
-          </button>
-        </div>
-
+        <Link
+          href="/send-money"
+          className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+        >
+          Get started
+        </Link>
       </div>
     </header>
   );
