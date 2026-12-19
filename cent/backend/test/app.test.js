@@ -124,10 +124,17 @@ describe("Cent API baseline", () => {
     assert.notEqual(first.headers.get("x-request-id"), second.headers.get("x-request-id"));
   });
 
+  it("does not consume the public API quota for health probes", async () => {
+    for (let attempt = 0; attempt < 125; attempt += 1) {
+      const response = await fetch(`${baseUrl}/api/v1/health`);
+      assert.equal(response.status, 200);
+    }
+  });
+
   it("includes the response request ID in rate-limit error envelopes", async () => {
     let limitedResponse;
     for (let attempt = 0; attempt < 125; attempt += 1) {
-      const response = await fetch(`${baseUrl}/api/v1/health`);
+      const response = await fetch(`${baseUrl}/api/v1/does-not-exist`);
       if (response.status === 429) {
         limitedResponse = response;
         break;

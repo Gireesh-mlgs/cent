@@ -30,6 +30,9 @@ app.use(cors({
 app.use(express.json({ limit: "32kb", strict: true }));
 
 app.use(rateLimit({
+  // Keep platform health probes independent from the public API quota.
+  // Frequent infrastructure checks must not consume a client shared IP budget.
+  skip: (req) => req.path === "/api/v1/health",
   windowMs: 60_000,
   limit: 120,
   standardHeaders: "draft-7",
