@@ -27,8 +27,9 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
   credentials: false,
 }));
-app.use(express.json({ limit: "32kb", strict: true }));
 
+// Apply the request budget before parsing bodies so malformed or oversized
+// payloads cannot consume unmetered JSON parsing work.
 app.use(rateLimit({
   // Keep platform health probes independent from the public API quota.
   // Frequent infrastructure checks must not consume a client shared IP budget.
@@ -47,6 +48,8 @@ app.use(rateLimit({
     });
   },
 }));
+
+app.use(express.json({ limit: "32kb", strict: true }));
 
 app.get("/api/v1/health", (_req, res) => {
   res.status(200).json({
