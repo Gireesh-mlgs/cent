@@ -131,6 +131,27 @@ describe("Cent API baseline", () => {
     }
   });
 
+  it("rate-limits malformed payloads before JSON parsing", async () => {
+    let limitedResponse;
+    for (let attempt = 0; attempt < 125; attempt += 1) {
+      const response = await fetch(`${baseUrl}/api/v1/does-not-exist`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{invalid",
+      });
+      if (response.status === 429) {
+        limitedResponse = response;
+        break;
+      }
+      assert.equal(response.status, 400);
+    }
+
+    assert.ok(limitedResponse, "expected malformed requests to consume the public API quota");
+    const body = await limitedResponse.json();
+    assert.equal(body.error.code, "RATE_LIMITED");
+    assert.equal(body.error.requestId, limitedResponse.headers.get("x-request-id"));
+  });
+
   it("includes the response request ID in rate-limit error envelopes", async () => {
     let limitedResponse;
     for (let attempt = 0; attempt < 125; attempt += 1) {
