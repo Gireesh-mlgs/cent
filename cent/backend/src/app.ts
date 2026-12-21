@@ -25,6 +25,7 @@ app.use(cors({
   },
   methods: ["GET", "POST", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
+  exposedHeaders: ["X-Request-Id"],
   credentials: false,
 }));
 
