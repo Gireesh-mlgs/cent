@@ -85,6 +85,14 @@ describe("Cent API baseline", () => {
     assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000");
   });
 
+  it("exposes the request correlation ID to the configured browser origin", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`, {
+      headers: { origin: "http://localhost:3000" },
+    });
+    assert.equal(response.headers.get("access-control-expose-headers"), "X-Request-Id");
+    assert.match(response.headers.get("x-request-id") ?? "", /^[0-9a-f-]{36}$/i);
+  });
+
   it("answers preflight requests with the supported API headers", async () => {
     const response = await fetch(`${baseUrl}/api/v1/health`, {
       method: "OPTIONS",
