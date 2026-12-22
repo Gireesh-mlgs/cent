@@ -27,6 +27,7 @@ describe("Cent API baseline", () => {
     assert.equal(response.status, 200);
     assert.equal(body.status, "ok");
     assert.equal(body.service, "cent-api");
+    assert.equal(response.headers.get("cache-control"), "no-store");
     assert.ok(Number.isNaN(Date.parse(body.timestamp)) === false);
   });
 
