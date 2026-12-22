@@ -53,6 +53,8 @@ app.use(rateLimit({
 app.use(express.json({ limit: "32kb", strict: true }));
 
 app.get("/api/v1/health", (_req, res) => {
+  // Health state must be evaluated by the origin, not served from an intermediary cache.
+  res.setHeader("Cache-Control", "no-store");
   res.status(200).json({
     status: "ok",
     service: "cent-api",
