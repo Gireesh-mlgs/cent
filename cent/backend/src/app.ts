@@ -34,7 +34,7 @@ app.use(cors({
 app.use(rateLimit({
   // Keep platform health probes independent from the public API quota.
   // Frequent infrastructure checks must not consume a client shared IP budget.
-  skip: (req) => req.path === "/api/v1/health",
+  skip: (req) => req.path === "/api/v1/health" && (req.method === "GET" || req.method === "HEAD"),
   windowMs: 60_000,
   limit: 120,
   standardHeaders: "draft-7",

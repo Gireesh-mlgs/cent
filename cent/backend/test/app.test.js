@@ -178,3 +178,24 @@ describe("Cent API baseline", () => {
     assert.match(body.error.requestId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   });
 });
+
+  it("rate-limits non-GET requests to the health path", async () => {
+    let limitedResponse;
+    for (let attempt = 0; attempt < 125; attempt += 1) {
+      const response = await fetch(`${baseUrl}/api/v1/health`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      });
+      if (response.status === 429) {
+        limitedResponse = response;
+        break;
+      }
+      assert.equal(response.status, 404);
+    }
+
+    assert.ok(limitedResponse, "expected non-GET health-path requests to consume the public API quota");
+    const body = await limitedResponse.json();
+    assert.equal(body.error.code, "RATE_LIMITED");
+    assert.equal(body.error.requestId, limitedResponse.headers.get("x-request-id"));
+  });
