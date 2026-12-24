@@ -31,6 +31,20 @@ describe("Cent API baseline", () => {
     assert.ok(Number.isNaN(Date.parse(body.timestamp)) === false);
   });
 
+  it("prevents caching API error responses as well as successful health responses", async () => {
+    const notFound = await fetch(`${baseUrl}/api/v1/does-not-exist`);
+    assert.equal(notFound.status, 404);
+    assert.equal(notFound.headers.get("cache-control"), "no-store");
+
+    const malformed = await fetch(`${baseUrl}/api/v1/health`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{invalid",
+    });
+    assert.equal(malformed.status, 400);
+    assert.equal(malformed.headers.get("cache-control"), "no-store");
+  });
+
   it("sets security headers and hides the Express signature", async () => {
     const response = await fetch(`${baseUrl}/api/v1/health`);
     assert.equal(response.headers.get("x-powered-by"), null);
