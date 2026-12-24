@@ -18,6 +18,15 @@ app.use((_req, res, next) => {
   next();
 });
 
+// API responses may contain financial, identity, or operational data.
+// Never allow browsers or shared intermediaries to reuse an API response.
+app.use((req, res, next) => {
+  if (/^\/api\/v1(?:\/|$)/.test(req.path)) {
+    res.setHeader("Cache-Control", "no-store");
+  }
+  next();
+});
+
 app.use(helmet());
 app.use(cors({
   origin: (origin, callback) => {
@@ -53,8 +62,6 @@ app.use(rateLimit({
 app.use(express.json({ limit: "32kb", strict: true }));
 
 app.get("/api/v1/health", (_req, res) => {
-  // Health state must be evaluated by the origin, not served from an intermediary cache.
-  res.setHeader("Cache-Control", "no-store");
   res.status(200).json({
     status: "ok",
     service: "cent-api",
