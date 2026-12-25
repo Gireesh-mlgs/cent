@@ -147,6 +147,21 @@ describe("Cent API baseline", () => {
     assert.notEqual(first.headers.get("x-request-id"), second.headers.get("x-request-id"));
   });
 
+  it("does not consume the public API quota for browser CORS preflights", async () => {
+    for (let attempt = 0; attempt < 125; attempt += 1) {
+      const response = await fetch(`${baseUrl}/api/v1/health`, {
+        method: "OPTIONS",
+        headers: {
+          origin: "http://localhost:3000",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "content-type,idempotency-key",
+        },
+      });
+      assert.equal(response.status, 204);
+      assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000");
+    }
+  });
+
   it("does not consume the public API quota for health probes", async () => {
     for (let attempt = 0; attempt < 125; attempt += 1) {
       const response = await fetch(`${baseUrl}/api/v1/health`);
