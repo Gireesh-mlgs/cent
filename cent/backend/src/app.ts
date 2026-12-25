@@ -28,6 +28,9 @@ app.use((req, res, next) => {
 });
 
 app.use(helmet());
+
+// Handle CORS preflight before rate limiting. Browser OPTIONS probes do not
+// execute application work and should not consume the caller's API quota.
 app.use(cors({
   origin: (origin, callback) => {
     callback(null, origin === env.CLIENT_ORIGIN ? env.CLIENT_ORIGIN : false);
