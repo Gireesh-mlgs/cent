@@ -227,6 +227,7 @@ describe("Cent API baseline", () => {
     const body = await limitedResponse.json();
     assert.equal(body.error.code, "RATE_LIMITED");
     assert.equal(body.error.requestId, limitedResponse.headers.get("x-request-id"));
+    assert.equal(limitedResponse.headers.get("cache-control"), "no-store");
     assert.match(body.error.requestId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   });
 });
