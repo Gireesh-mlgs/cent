@@ -34,11 +34,11 @@ export default function Home() {
             href="/send-money"
             className="inline-flex items-center rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
           >
-            Explore transfer preview
+            Create your Cent account
             <span aria-hidden="true" className="ml-2">→</span>
           </Link>
           <p className="mt-5 text-xs leading-5 text-slate-500">
-            Preview only. Rates are illustrative and no money is moved.
+            Sandbox only. Demo balances are not cash and no real-money payments are processed.
           </p>
         </div>
 
@@ -54,15 +54,15 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3">
           <div>
             <p className="text-sm font-semibold text-slate-900">01 · Enter</p>
-            <p className="mt-2 text-sm leading-6 text-slate-500">Choose the amount and currencies for an illustrative estimate.</p>
+            <p className="mt-2 text-sm leading-6 text-slate-500">Create your account and choose a public Cent handle.</p>
           </div>
           <div>
             <p className="text-sm font-semibold text-slate-900">02 · Review</p>
-            <p className="mt-2 text-sm leading-6 text-slate-500">Review the displayed fee and conversion calculation.</p>
+            <p className="mt-2 text-sm leading-6 text-slate-500">See your persistent sandbox wallet and account details.</p>
           </div>
           <div>
             <p className="text-sm font-semibold text-slate-900">03 · Stay tuned</p>
-            <p className="mt-2 text-sm leading-6 text-slate-500">Live rates, onboarding and real transfers are not enabled yet.</p>
+            <p className="mt-2 text-sm leading-6 text-slate-500">Send demo transfers only from existing sandbox balances. Real-money payments are not enabled.</p>
           </div>
         </div>
       </section>
