@@ -1,10 +1,3 @@
 import Link from "next/link";
 import Image from "next/image";
-
-export default function Navbar() {
-  return <header className="cw-header"><div className="cw-header-inner cw-container">
-    <Link href="/" className="cw-brand" aria-label="Cent home"><Image src="/cent-mark.svg" alt="" width={32} height={32} priority/><span>cent</span></Link>
-    <nav className="cw-nav" aria-label="Main navigation"><Link href="/#overview">Overview</Link><Link href="/#features">Features</Link><Link href="/#transfer">Transfer</Link><Link href="/#faq">FAQ</Link></nav>
-    <div className="cw-header-actions"><Link className="cw-header-signin" href="/login">Sign in</Link><Link className="cw-btn cw-btn-outline cw-header-cta" href="/login">Start for free</Link></div>
-  </div></header>;
-}
+export default function Navbar(){return <header className="header max-w-container"><div className="header-inner"><Link href="/" aria-label="Cent home" className="logo"><Image src="/cent-mark.svg" alt="" width={29} height={29}/><h1>cent</h1></Link><nav className="nav-links"><Link href="#portfolio">Wallet</Link><Link href="#growth">Features</Link><Link href="#prices">Availability</Link><Link href="#faq">FAQ</Link></nav><div className="header-actions"><Link href="/login" className="btn btn-outline">Start for free</Link></div></div></header>}

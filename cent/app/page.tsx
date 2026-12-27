@@ -1,109 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import {useState} from "react";
 import Link from "next/link";
-import SendMoneyCard from "../components/SendMoneyCard";
 import AntigravityBackground from "../components/AntigravityBackground";
 
-const faqs = [
-  { q: "Can I send real money with Cent?", a: "Not yet. Cent currently supports a sandbox wallet and demo transfers only. No bank rails, card processing or real-money payments are connected." },
-  { q: "How do I create a Cent account?", a: "Create an account with your email, password and a unique Cent handle. You may need to confirm your email before signing in." },
-  { q: "What is a demo transfer?", a: "A demo transfer moves an existing sandbox wallet balance between registered Cent users. It does not move cash and cannot be withdrawn." },
-  { q: "Are exchange rates live?", a: "No. Any conversion figures shown in the calculator are illustrative estimates, not live market quotes or executable payment rates." },
+const faqs=[
+ {q:"Can I send real money with Cent?",a:"Not yet. Cent currently supports a sandbox wallet and demo transfers only. No bank rails, card processing or real-money payments are connected."},
+ {q:"How do I create a Cent account?",a:"Create an account with your email, password and a unique Cent handle. You may need to confirm your email before signing in."},
+ {q:"What is a demo transfer?",a:"A demo transfer moves an existing sandbox wallet balance between registered Cent users. It does not move cash and cannot be withdrawn."},
+ {q:"Are exchange rates live?",a:"No. Any conversion figures shown in the calculator are illustrative estimates, not live market quotes or executable payment rates."}
 ];
-
-function Arrow({ className = "" }: { className?: string }) {
-  return <svg aria-hidden="true" viewBox="0 0 20 20" className={className} fill="none"><path d="M4 16 16 4M6 4h10v10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
-}
-
-function CheckMark() {
-  return <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
-}
-
-export default function Home() {
-  const [openFaq, setOpenFaq] = useState(0);
-  return (
-    <>
-      <AntigravityBackground />
-      <div className="cw-app">
-        <main>
-          <section className="cw-hero cw-container">
-            <div className="cw-hero-copy">
-              <p className="cw-eyebrow">A CLEARER WAY TO MOVE MONEY</p>
-              <h1 className="cw-hero-title">Money moves<br/>with <span>clarity.</span></h1>
-              <p className="cw-hero-subtitle">A considered money experience built around clear details, simple transfers and control at every step.</p>
-              <div className="cw-actions"><Link href="/login" className="cw-btn cw-btn-primary">Get started <Arrow/></Link><Link href="#overview" className="cw-btn cw-btn-outline">Explore Cent</Link></div>
-              <div className="cw-trust-line"><span className="cw-check"><CheckMark/></span>Transparent previews. Sandbox transfers only.</div>
-            </div>
-            <div className="cw-hero-art" aria-label="Cent transfer interface preview">
-              <div className="cw-float-card cw-balance-card"><span className="cw-card-label">CENT WALLET</span><strong>₹ 0.00</strong><span className="cw-card-foot">Sandbox balance · INR</span></div>
-              <div className="cw-float-card cw-lime-card"><span className="cw-card-label">TRANSFER PREVIEW</span><strong>₹ 1,000</strong><div className="cw-mini-line"><span></span><span></span><span></span><span></span><span></span><span></span></div><small>Illustrative amount</small></div>
-              <div className="cw-float-card cw-activity-card"><div className="cw-card-top"><span>Recent activity</span><span className="cw-live-dot"/></div><div className="cw-activity-row"><i className="cw-avatar">C</i><div><b>Cent transfer</b><small>Sandbox preview</small></div><strong>—</strong></div><div className="cw-activity-row"><i className="cw-avatar cw-avatar-light">₹</i><div><b>Wallet balance</b><small>INR account</small></div><strong>₹ 0</strong></div></div>
-              <div className="cw-float-card cw-rate-card"><span>YOUR MONEY, YOUR VIEW</span><b>Clear by design.</b></div>
-            </div>
-          </section>
-
-          <section id="overview" className="cw-overview cw-container cw-reveal">
-            <aside className="cw-side-label"><div className="cw-side-logo">cent</div><div className="cw-side-nav"><span className="active">Wallet overview</span><span>Transfer preview</span><span>Activity</span></div><p>Everything important, in one calm and considered space.</p></aside>
-            <div className="cw-overview-main">
-              <div className="cw-stats">
-                <div><small>WALLET BALANCE</small><strong>₹ 0.00</strong></div>
-                <div><small>AVAILABLE CURRENCY</small><strong>INR</strong></div>
-                <div><small>PAYMENT STATUS</small><strong className="cw-status">Sandbox</strong></div>
-              </div>
-              <div className="cw-chart-panel">
-                <div className="cw-chart-head"><h2>Money movement, made clear.</h2><span>YOUR CENT SPACE</span></div>
-                <div className="cw-chart-sub">A simple view of how your Cent account works.</div>
-                <div className="cw-flow">
-                  <div className="cw-flow-node"><span className="cw-flow-icon">01</span><b>Your wallet</b><small>Existing sandbox balance</small></div>
-                  <div className="cw-flow-connector"><span/></div>
-                  <div className="cw-flow-node cw-flow-highlight"><span className="cw-flow-icon">02</span><b>Review details</b><small>Recipient, amount and note</small></div>
-                  <div className="cw-flow-connector"><span/></div>
-                  <div className="cw-flow-node"><span className="cw-flow-icon">03</span><b>Demo transfer</b><small>Sandbox only</small></div>
-                </div>
-                <div className="cw-chart-legend"><span><i/>Clear details</span><span><i/>User-controlled</span><span><i/>Sandbox flow</span></div>
-              </div>
-            </div>
-          </section>
-
-          <section id="features" className="cw-growth cw-container cw-reveal">
-            <aside className="cw-side-label"><div className="cw-side-logo">cent</div><div className="cw-side-nav"><span className="active">The experience</span><span>Security</span></div></aside>
-            <div className="cw-growth-main"><p className="cw-eyebrow">BUILT AROUND WHAT MATTERS</p><h2 className="cw-section-title">Clarity is the<br/>starting point.</h2>
-              <div className="cw-benefit-list">
-                <div className="cw-benefit"><strong>01</strong><p><b>Know what you’re doing</b><span>Review recipient details, amount and notes before a sandbox transfer.</span></p><Arrow/></div>
-                <div className="cw-benefit"><strong>02</strong><p><b>Your own Cent identity</b><span>A unique handle makes it easy for other registered demo users to find you.</span></p><Arrow/></div>
-                <div className="cw-benefit"><strong>03</strong><p><b>Account access protected</b><span>Supabase authentication and database policies protect account-level access.</span></p><Arrow/></div>
-                <div className="cw-benefit"><strong>04</strong><p><b>No pretend payment rails</b><span>Cent clearly separates sandbox activity from real-world money movement.</span></p><Arrow/></div>
-              </div>
-            </div>
-          </section>
-
-          <section className="cw-promo cw-container cw-reveal">
-            <div className="cw-promo-inner"><p className="cw-eyebrow">A MORE CONSIDERED EXPERIENCE</p><h2>Simple by design.<br/>Clear at every step.</h2><div className="cw-promo-grid"><div><i/><h3>Understand the details</h3><p>See the information that matters before continuing.</p></div><div><i/><h3>Built for confidence</h3><p>Account access and data permissions are handled with care.</p></div><div><i/><h3>Honest by default</h3><p>Sandbox functionality is clearly identified. No fake cash balances.</p></div></div></div>
-          </section>
-
-          <section id="transfer" className="cw-market cw-container cw-reveal">
-            <aside className="cw-side-label"><div className="cw-side-logo">cent</div><div className="cw-side-nav"><span>Wallet overview</span><span className="active">Transfer preview</span><span>Activity</span></div></aside>
-            <div className="cw-market-main"><p className="cw-eyebrow">PLAN BEFORE YOU MOVE</p><h2 className="cw-section-title">Transfer preview</h2><p className="cw-market-intro">Explore the calculator and understand the estimated amount, fee and conversion before you continue.</p><SendMoneyCard/><p className="cw-disclaimer">Illustrative rates only. This calculator does not initiate a payment.</p></div>
-          </section>
-
-          <section id="about" className="cw-stories cw-container cw-reveal">
-            <aside className="cw-side-label"><div className="cw-side-logo">cent</div><div className="cw-side-nav"><span className="active">Our principles</span><span>About Cent</span></div></aside>
-            <div className="cw-stories-main"><p className="cw-eyebrow">THE CENT APPROACH</p><h2 className="cw-section-title">Good money tools<br/>should feel simple.</h2><div className="cw-story-grid">
-              <article><div className="cw-story-art cw-story-art-one"><span>01</span><b>Clarity<br/>first.</b></div><p>Every step should be easy to understand.</p></article>
-              <article><div className="cw-story-art cw-story-art-two"><span>02</span><b>Designed<br/>with care.</b></div><p>Thoughtful details, without unnecessary noise.</p></article>
-              <article><div className="cw-story-art cw-story-art-three"><span>03</span><b>Honest<br/>always.</b></div><p>Clear boundaries between demo and real money.</p></article>
-              <article><div className="cw-story-art cw-story-art-four"><span>04</span><b>Made for<br/>people.</b></div><p>A simple identity and a straightforward flow.</p></article>
-            </div></div>
-          </section>
-
-          <section id="faq" className="cw-faq cw-container cw-reveal">
-            <aside className="cw-side-label"><div className="cw-side-logo">cent</div><div className="cw-side-nav"><span className="active">FAQ</span></div></aside>
-            <div className="cw-faq-main"><p className="cw-eyebrow">NEED A HAND?</p><h2 className="cw-section-title">Good to know.</h2><div className="cw-faq-list">{faqs.map((faq,index)=><div className="cw-faq-item" key={faq.q}><button className="cw-faq-question" onClick={()=>setOpenFaq(openFaq===index?-1:index)} aria-expanded={openFaq===index}><span>{faq.q}</span><b>{openFaq===index?"−":"+"}</b></button>{openFaq===index&&<p className="cw-faq-answer">{faq.a}</p>}</div>)}</div></div>
-          </section>
-        </main>
-        <footer className="cw-footer"><div className="cw-footer-top cw-container"><div className="cw-footer-copy"><p className="cw-eyebrow">CENT</p><h2>Move with<br/>more clarity.</h2><p>Cent is currently a sandbox product. Real-money payments are not enabled.</p></div><div className="cw-footer-links"><div><Link href="/login">Create account</Link><Link href="/login">Sign in</Link><Link href="/dashboard">Dashboard</Link></div><div><Link href="#features">Our approach</Link><Link href="#transfer">Transfer preview</Link><Link href="#faq">Help & FAQ</Link></div></div></div><div className="cw-footer-word">cent</div><div className="cw-footer-bottom cw-container"><span>© {new Date().getFullYear()} Cent</span><span>Sandbox experience · INR</span></div></footer>
-      </div>
-    </>
-  );
+export default function Home(){
+ const[active,setActive]=useState("Wallet");const[openFaq,setOpenFaq]=useState(0);
+ const tabs=["Wallet","Transfers","Account","Security"];
+ const details:Record<string,{balance:string;worth:string;invested:string;status:string;bars:number[]}>={
+  Wallet:{balance:"₹ 0.00",worth:"₹ 0.00",invested:"INR",status:"Sandbox",bars:[12,22,18,35,27,43,39,54,47,62]},
+  Transfers:{balance:"—",worth:"Demo only",invested:"Existing balance",status:"Not real money",bars:[20,17,32,26,44,35,51,43,59,54]},
+  Account:{balance:"Active",worth:"Email access",invested:"Cent handle",status:"Protected",bars:[14,26,19,34,28,41,36,53,46,60]},
+  Security:{balance:"Enabled",worth:"Auth policies",invested:"Database rules",status:"Protected",bars:[18,25,30,22,39,45,37,50,56,64]}
+ };
+ const current=details[active];
+ return <><AntigravityBackground/><div className="app-container">
+  <main>
+   <section className="hero max-w-container">
+    <div className="hero-content"><p className="text-xs font-bold tracking-[.2em] text-[#777] mb-5">A CLEARER WAY TO MOVE MONEY</p><h1 className="hero-title">Move Money<br/>with Tools Built<br/>for Clarity</h1><p className="hero-subtitle">A considered money experience built around clear details, simple transfers, and control at every step.</p><div className="hero-actions"><Link href="/login" className="btn btn-outline">Create Account</Link><Link href="#portfolio" className="btn btn-primary">Explore Cent</Link></div></div>
+    <div className="hero-floating-elements">
+     <div className="floating-card stat-card floating-animation"><div className="stat-header"><span>Demo Wallet</span><span className="badge">INR</span></div><div className="stat-value">₹0.00</div></div>
+     <div className="floating-card chart-card yellow-card floating-animation" style={{animationDelay:"1s"}}><div className="chart-title">Transfer preview</div><div className="chart-visual mock-line-chart"><svg viewBox="0 0 100 30" className="mock-svg"><path d="M0,25 Q10,15 20,20 T40,10 T60,15 T80,5 T100,0" fill="none" stroke="#1a1a1a" strokeWidth="2"/></svg></div></div>
+     <div className="floating-card bar-card floating-animation" style={{animationDelay:"2s"}}><div className="chart-title">Account activity</div><div className="mock-bar-chart">{[30,50,40,80,100,60].map((h,i)=><div key={i} className={i===4?"bar yellow-bar":"bar"} style={{height:h+"%"}}/>)}</div></div>
+     <div className="floating-card select-card floating-animation" style={{animationDelay:".5s"}}><span>Account status</span><strong>Sandbox</strong></div>
+    </div>
+   </section>
+   <section id="portfolio" className="portfolio max-w-container">
+    <div className="portfolio-inner"><div className="portfolio-sidebar"><div className="sidebar-logo">cent</div><div className="balance-container"><span className="amount">{current.balance}</span></div><div className="tags">{tabs.map(tab=><button key={tab} type="button" className={`tag ${active===tab?"active":""}`} onClick={()=>setActive(tab)}>{tab}</button>)}</div><p className="portfolio-desc">A simple overview of your Cent {active.toLowerCase()} experience. Review your account status, understand the sandbox boundaries, and keep the important details in view.</p></div>
+     <div className="portfolio-main floating-animation"><div className="portfolio-stats"><div className="stat-group"><span className="label">Wallet value</span><span className="value">{current.worth}</span></div><div className="stat-group"><span className="label">Currency</span><span className="value">{current.invested}</span></div><div className="stat-group"><span className="label">Account status</span><span className="value">{current.status}</span></div></div>
+      <div className="chart-container interactive-chart-glass"><div className="chart-header"><h3>CENT ACCOUNT OVERVIEW</h3><div className="chart-legend"><span className="legend-item"><span className="dot dot-dark pulse-dot"/> Wallet</span><span className="legend-item"><span className="dot dot-white pulse-dot"/> Transfer preview</span><span className="legend-item"><span className="dot dot-black pulse-dot"/> Activity</span></div></div><div className="chart-area"><div className="y-axis"><span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div><div className="bar-wrapper">{current.bars.map((height,index)=><div key={index} className="stacked-bar-col hoverable-bar-col"><div className="stacked-bar"><div className="bar-segment top" style={{height:height+"%"}}/><div className="bar-segment middle" style={{height:height*.75+"%"}}/><div className="bar-segment bottom" style={{height:height*.5+"%"}}/></div><span className="x-label">{String(index+1).padStart(2,"0")}</span></div>)}</div></div></div>
+     </div></div>
+   </section>
+   <section id="growth" className="smart-growth max-w-container"><div className="growth-inner"><div className="vertical-nav-container"><div className="sidebar-logo">cent</div><ul className="vertical-nav"><li className="active">The experience</li><li>Account security</li><li>Transparency</li></ul></div><div className="growth-content"><h2 className="section-title">Built Around Clarity</h2><div className="stats-list"><div className="stat-row"><div className="stat-number">01</div><div className="stat-text"><b>Understand the details</b><br/>Review recipient information, amount and notes before a sandbox transfer.</div><div className="stat-icon">↗</div></div><div className="stat-row"><div className="stat-number">02</div><div className="stat-text"><b>Your own Cent identity</b><br/>A unique handle makes it easier for registered demo users to find you.</div><div className="stat-icon">↗</div></div><div className="stat-row"><div className="stat-number">03</div><div className="stat-text"><b>Account access protected</b><br/>Supabase authentication and database policies protect account-level access.</div><div className="stat-icon">↗</div></div><div className="stat-row"><div className="stat-number">04</div><div className="stat-text"><b>Honest by default</b><br/>Sandbox functionality is clearly identified. No fake cash balances or payment claims.</div><div className="stat-icon">↗</div></div></div></div></div></section>
+   <section className="promo-vision max-w-container"><div className="promo-inner"><div className="vertical-nav-container"><div className="sidebar-logo">cent</div><ul className="vertical-nav"><li>Account</li><li className="active">Our approach</li></ul></div><div className="promo-content"><div className="promo-box glass-effect"><h2 className="promo-title">A simpler money experience with clear details, considered design, and honest boundaries.</h2><div className="promo-features"><div className="feature-item"><div className="feature-marker"/><h4>Clear by design</h4><p>See the details that matter before you continue.</p></div><div className="feature-item"><div className="feature-marker"/><h4>Account security</h4><p>Authentication and database permissions help protect your account.</p></div><div className="feature-item"><div className="feature-marker"/><h4>Sandbox first</h4><p>Explore demo transfers without confusing them with real payments.</p></div></div></div></div></div></section>
+   <section id="prices" className="market-prices max-w-container"><div className="market-inner"><div className="vertical-nav-container"><div className="sidebar-logo">cent</div><ul className="vertical-nav"><li>Wallet</li><li>Transfer preview</li><li className="active">Availability</li></ul></div><div className="market-content"><h2 className="section-title">What’s Available</h2><div className="tabs"><button className="tab-btn active">Cent features</button><span className="tab-btn">Sandbox environment</span></div><div className="table-container"><table className="prices-table"><thead><tr><th>Feature</th><th>Details</th><th>Availability</th><th>Status</th></tr></thead><tbody><tr><td className="asset-name">Cent wallet</td><td>INR sandbox balance</td><td>Account</td><td className="text-green">Available</td></tr><tr><td className="asset-name">Demo transfers</td><td>Registered Cent users</td><td>Sandbox</td><td className="text-green">Available</td></tr><tr><td className="asset-name">Conversion preview</td><td>Illustrative values only</td><td>Calculator</td><td className="text-secondary">Preview</td></tr><tr><td className="asset-name">Real-money payments</td><td>Bank and payment rails</td><td>Not connected</td><td className="text-red">Unavailable</td></tr></tbody></table></div></div></div></section>
+   <section id="stories" className="investor-stories max-w-container"><div className="investor-inner"><div className="vertical-nav-container"><div className="sidebar-logo">cent</div><ul className="vertical-nav"><li>Wallet</li><li>Transfers</li><li className="active">Our principles</li></ul></div><div className="investor-content"><h2 className="section-title">The Cent Principles</h2><div className="stories-grid"><article className="story-card floating-animation"><div className="story-info"><span className="quote">Clarity<br/>first.</span><span className="author">01 / DETAILS</span></div><div className="story-image"><div className="principle-art principle-one"/></div></article><article className="story-card floating-animation" style={{animationDelay:"2s"}}><div className="story-info"><span className="quote">Designed<br/>with care.</span><span className="author">02 / DESIGN</span></div><div className="story-image"><div className="principle-art principle-two"/></div></article><article className="story-card floating-animation" style={{animationDelay:"4s"}}><div className="story-info"><span className="quote">Honest<br/>always.</span><span className="author">03 / TRUST</span></div><div className="story-image"><div className="principle-art principle-three"/></div></article><article className="story-card floating-animation" style={{animationDelay:"1s"}}><div className="story-info"><span className="quote">Made for<br/>people.</span><span className="author">04 / PEOPLE</span></div><div className="story-image"><div className="principle-art principle-four"/></div></article></div></div></div></section>
+   <section id="faq" className="faq-section max-w-container"><div className="faq-inner"><div className="vertical-nav-container"><div className="sidebar-logo">cent</div><ul className="vertical-nav"><li>Wallet</li><li>Transfers</li><li>Our principles</li><li className="active">FAQ</li></ul></div><div className="faq-content"><h2 className="section-title">Need Help</h2><div className="faq-list">{faqs.map((faq,index)=><div key={faq.q} className={`faq-item ${openFaq===index?"open":""}`}><button type="button" className="faq-question" onClick={()=>setOpenFaq(openFaq===index?-1:index)} aria-expanded={openFaq===index}><h3>{faq.q}</h3><span className="faq-icon">{openFaq===index?"−":"+"}</span></button>{openFaq===index&&<div className="faq-answer"><p>{faq.a}</p></div>}</div>)}</div></div></div></section>
+  </main>
+  <footer className="site-footer"><div className="footer-top max-w-container"><div className="footer-cta"><h2>Move with more clarity.</h2><p>Explore the Cent sandbox experience and understand every step before continuing.</p></div><div className="footer-subscribe"><Link href="/login" className="btn btn-outline">Create your Cent account</Link><p className="footer-note">No real-money payments are available.</p></div><div className="footer-links"><div className="link-column"><Link href="/">Home</Link><Link href="#portfolio">Wallet</Link><Link href="#prices">Availability</Link></div><div className="link-column"><Link href="/login">Sign in</Link><Link href="/dashboard">Dashboard</Link><Link href="#faq">Help</Link></div></div></div><div className="footer-bottom"><h1 className="footer-brand">cent</h1></div></footer>
+ </div></>;
 }
