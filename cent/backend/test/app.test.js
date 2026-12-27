@@ -230,4 +230,12 @@ describe("Cent API baseline", () => {
     assert.equal(limitedResponse.headers.get("cache-control"), "no-store");
     assert.match(body.error.requestId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   });
+  it("does not consume the public API quota for HEAD health probes", async () => {
+    for (let attempt = 0; attempt < 125; attempt += 1) {
+      const response = await fetch(`${baseUrl}/api/v1/health`, { method: "HEAD" });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+    }
+  });
+
 });
