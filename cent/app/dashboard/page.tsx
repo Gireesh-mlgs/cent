@@ -1,83 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback,useEffect,useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { getSupabase } from "../../lib/supabase";
 
-type Wallet = { currency: string; balance: number | string };
-type Transfer = { id: string; sender_id: string; recipient_id: string; amount: number | string; currency: string; note: string; created_at: string };
-type Profile = { id: string; handle: string };
+type Wallet={currency:string;balance:number|string};
+type Transfer={id:string;sender_id:string;recipient_id:string;amount:number|string;currency:string;note:string;created_at:string};
+type Profile={id:string;handle:string};
 
-export default function DashboardPage() {
-  const [email, setEmail] = useState("");
-  const [userId, setUserId] = useState("");
-  const [handle, setHandle] = useState("");
-  const [wallet, setWallet] = useState<Wallet | null>(null);
-  const [transfers, setTransfers] = useState<Transfer[]>([]);
-  const [profiles, setProfiles] = useState<Record<string,string>>({});
-  const [recipient, setRecipient] = useState("");
-  const [amount, setAmount] = useState("100");
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-
-  const load = useCallback(async () => {
-    const supabase = getSupabase();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) { window.location.href = "/login"; return; }
-    setEmail(user.email ?? ""); setUserId(user.id);
-    const [{ data: p, error: pe }, { data: w, error: we }, { data: t, error: te }] = await Promise.all([
-      supabase.from("profiles").select("id,handle").eq("id", user.id).single(),
-      supabase.from("wallets").select("currency,balance").eq("user_id", user.id).single(),
-      supabase.from("transfers").select("id,sender_id,recipient_id,amount,currency,note,created_at").or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`).order("created_at", { ascending: false }).limit(25)
-    ]);
-    if (pe || we || te) throw new Error(pe?.message || we?.message || te?.message || "Unable to load account.");
-    setHandle((p as Profile).handle); setWallet(w as Wallet); setTransfers((t ?? []) as Transfer[]);
-    const ids = Array.from(new Set((t ?? []).flatMap((x: Transfer) => [x.sender_id,x.recipient_id]).filter((id: string) => id !== user.id)));
-    if (ids.length) {
-      const { data: other } = await supabase.from("profiles").select("id,handle").in("id", ids);
-      setProfiles(Object.fromEntries((other ?? []).map((x: Profile) => [x.id,x.handle])));
-    }
-  }, []);
-
-  useEffect(() => { load().catch(e => setError(e.message)).finally(() => setLoading(false)); }, [load]);
-
-  async function send(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(""); setSuccess("");
-    try {
-      const value = Number(amount);
-      if (!Number.isFinite(value) || value <= 0 || value > 1000000) throw new Error("Enter a valid amount.");
-      const { error } = await getSupabase().rpc("send_demo_transfer", { recipient_handle: recipient.trim().toLowerCase(), transfer_amount: value, transfer_note: note.trim(), request_id: crypto.randomUUID() });
-      if (error) throw error;
-      setSuccess("Demo transfer completed."); setRecipient(""); setNote(""); await load();
-    } catch (e) { setError(e instanceof Error ? e.message : "Transfer failed."); }
-    finally { setBusy(false); }
-  }
-
-  async function signOut() { await getSupabase().auth.signOut(); window.location.href = "/"; }
-
-  if (loading) return <main className="mx-auto max-w-5xl px-6 py-20 text-[#777]">Loading your Cent account…</main>;
-
-  return <main className="mx-auto max-w-5xl px-5 py-10 sm:px-6">
-    <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#171717]">Cent account</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#171717]">Your dashboard</h1><p className="mt-1 text-sm text-[#777]">{email} · @{handle}</p></div><button onClick={signOut} className="rounded-full border border-[#e7e7e7] px-4 py-2 text-sm font-semibold text-[#666] hover:bg-[#fafafa]">Sign out</button></div>
-    <div className="mt-8 grid gap-5 md:grid-cols-[1.1fr_.9fr]">
-      <section className="rounded-3xl bg-[#171717] p-7 text-white shadow-xl"><p className="text-sm text-slate-300">Demo wallet balance</p><p className="mt-3 text-4xl font-semibold tracking-tight">{wallet ? new Intl.NumberFormat("en-IN",{style:"currency",currency:wallet.currency}).format(Number(wallet.balance)) : "—"}</p><div className="mt-7 flex items-center justify-between border-t border-white/15 pt-4 text-xs text-[#999]"><span>Wallet currency · {wallet?.currency ?? "INR"}</span><span>Sandbox only</span></div></section>
-      <section className="rounded-3xl border border-[#e5f2b5] bg-[#f7ffdf] p-7"><p className="text-sm font-semibold text-[#303b0c]">Your Cent handle</p><p className="mt-2 text-3xl font-semibold text-[#171717]">@{handle}</p><p className="mt-2 text-sm leading-6 text-[#666]">Share this handle with another registered Cent demo user to receive a sandbox transfer.</p></section>
-    </div>
-    <div className="mt-7 grid gap-6 md:grid-cols-2">
-      <section className="rounded-3xl border border-[#e7e7e7] bg-white p-6"><h2 className="text-lg font-semibold text-[#171717]">Send a demo transfer</h2><p className="mt-1 text-sm text-[#777]">Moves existing sandbox wallet balance only.</p><form onSubmit={send} className="mt-5 space-y-4">
-        <label className="block text-sm font-medium text-[#444]">Recipient handle<input required value={recipient} onChange={e=>setRecipient(e.target.value)} placeholder="friend_handle" className="mt-2 w-full rounded-xl border border-[#e7e7e7] px-4 py-3 outline-none focus:border-[#b8df2c]" /></label>
-        <label className="block text-sm font-medium text-[#444]">Amount ({wallet?.currency ?? "INR"})<input required type="number" min="0.01" max="1000000" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} className="mt-2 w-full rounded-xl border border-[#e7e7e7] px-4 py-3 outline-none focus:border-[#b8df2c]" /></label>
-        <label className="block text-sm font-medium text-[#444]">Note (optional)<input maxLength={140} value={note} onChange={e=>setNote(e.target.value)} placeholder="What is it for?" className="mt-2 w-full rounded-xl border border-[#e7e7e7] px-4 py-3 outline-none focus:border-[#b8df2c]" /></label>
-        {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}{success && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{success}</p>}
-        <button disabled={busy} className="w-full rounded-md bg-[#171717] py-3.5 text-sm font-semibold text-white hover:bg-[#333] disabled:opacity-50">{busy ? "Processing…" : "Send demo transfer"}</button>
-      </form></section>
-      <section className="rounded-3xl border border-[#e7e7e7] bg-white p-6"><div className="flex items-center justify-between"><h2 className="text-lg font-semibold text-[#171717]">Recent activity</h2><span className="text-xs text-[#999]">Latest 25</span></div>
-        {transfers.length === 0 ? <div className="mt-8 rounded-2xl bg-[#fafafa] p-6 text-center"><p className="font-medium text-[#444]">No transfers yet</p><p className="mt-1 text-sm text-[#777]">Your demo activity will appear here.</p></div> : <ul className="mt-4 divide-y divide-[#ededed]">{transfers.map(t=>{const outgoing=t.sender_id===userId;return <li key={t.id} className="flex items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="truncate text-sm font-semibold text-[#333]">{outgoing ? "Sent to" : "Received from"} @{profiles[outgoing?t.recipient_id:t.sender_id] ?? "Cent user"}</p><p className="mt-1 truncate text-xs text-[#999]">{new Date(t.created_at).toLocaleString()} {t.note ? "· "+t.note : ""}</p></div><p className={outgoing?"shrink-0 text-sm font-semibold text-[#444]":"shrink-0 text-sm font-semibold text-emerald-600"}>{outgoing?"−":"+"}{new Intl.NumberFormat("en-IN",{style:"currency",currency:t.currency}).format(Number(t.amount))}</p></li>})}</ul>}
-      </section>
-    </div>
-    <p className="mt-8 text-center text-xs leading-5 text-[#999]">Cent is currently a sandbox product. Wallet balances are not cash, cannot be withdrawn, and do not represent real funds. <Link href="/" className="text-[#171717] hover:underline">Learn more</Link></p>
-  </main>;
+export default function DashboardPage(){
+ const[email,setEmail]=useState("");const[userId,setUserId]=useState("");const[handle,setHandle]=useState("");const[wallet,setWallet]=useState<Wallet|null>(null);const[transfers,setTransfers]=useState<Transfer[]>([]);const[profiles,setProfiles]=useState<Record<string,string>>({});const[recipient,setRecipient]=useState("");const[amount,setAmount]=useState("100");const[note,setNote]=useState("");const[busy,setBusy]=useState(false);const[loading,setLoading]=useState(true);const[error,setError]=useState("");const[success,setSuccess]=useState("");
+ const load=useCallback(async()=>{const supabase=getSupabase();const{data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user){window.location.href="/login";return;}setEmail(user.email??"");setUserId(user.id);const[{data:p,error:pe},{data:w,error:we},{data:t,error:te}]=await Promise.all([supabase.from("profiles").select("id,handle").eq("id",user.id).single(),supabase.from("wallets").select("currency,balance").eq("user_id",user.id).single(),supabase.from("transfers").select("id,sender_id,recipient_id,amount,currency,note,created_at").or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(25)]);if(pe||we||te)throw new Error(pe?.message||we?.message||te?.message||"Unable to load account.");setHandle((p as Profile).handle);setWallet(w as Wallet);setTransfers((t??[]) as Transfer[]);const ids=Array.from(new Set((t??[]).flatMap((x:Transfer)=>[x.sender_id,x.recipient_id]).filter((id:string)=>id!==user.id)));if(ids.length){const{data:other}=await supabase.from("profiles").select("id,handle").in("id",ids);setProfiles(Object.fromEntries((other??[]).map((x:Profile)=>[x.id,x.handle])));}},[]);
+ useEffect(()=>{load().catch(e=>setError(e.message)).finally(()=>setLoading(false));},[load]);
+ async function send(event:React.FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");setSuccess("");try{const value=Number(amount);if(!Number.isFinite(value)||value<=0||value>1000000)throw new Error("Enter a valid amount.");const{error}=await getSupabase().rpc("send_demo_transfer",{recipient_handle:recipient.trim().toLowerCase(),transfer_amount:value,transfer_note:note.trim(),request_id:crypto.randomUUID()});if(error)throw error;setSuccess("Demo transfer completed.");setRecipient("");setNote("");await load();}catch(e){setError(e instanceof Error?e.message:"Transfer failed.");}finally{setBusy(false);}}
+ async function signOut(){await getSupabase().auth.signOut();window.location.href="/";}
+ if(loading)return <main className="cw-container cw-dash-loading">Loading your Cent account…</main>;
+ return <main className="cw-container cw-dashboard">
+  <aside className="cw-dash-side"><Link href="/" className="cw-dash-brand"><Image src="/cent-mark.svg" alt="" width={34} height={34}/>cent</Link><p className="cw-eyebrow">YOUR CENT SPACE</p><nav><a className="active" href="#wallet">Wallet overview</a><a href="#send">Send a demo transfer</a><a href="#activity">Recent activity</a></nav><div className="cw-dash-profile"><span className="cw-profile-mark">{(handle[0]??"C").toUpperCase()}</span><div><b>@{handle}</b><small>{email}</small></div></div><button onClick={signOut} className="cw-btn cw-btn-outline cw-signout">Sign out</button></aside>
+  <div className="cw-dash-main"><div className="cw-dash-heading"><div><p className="cw-eyebrow">ACCOUNT OVERVIEW</p><h1 className="cw-section-title">Your wallet.</h1></div><span className="cw-sandbox-pill">Sandbox account</span></div>
+   <section id="wallet" className="cw-dash-stats"><div className="cw-dash-balance"><small>DEMO WALLET BALANCE</small><strong>{wallet?new Intl.NumberFormat("en-IN",{style:"currency",currency:wallet.currency}).format(Number(wallet.balance)):"—"}</strong><span>Wallet currency · {wallet?.currency??"INR"}</span></div><div><small>YOUR CENT HANDLE</small><strong>@{handle}</strong><p>Share this handle with another registered Cent demo user.</p></div><div><small>PAYMENT STATUS</small><strong>Sandbox only</strong><p>Real-money payments are not enabled.</p></div></section>
+   <section id="send" className="cw-dash-transfer"><div className="cw-dash-section-head"><div><p className="cw-eyebrow">MOVE WITH CLARITY</p><h2>Send a demo transfer</h2></div><span className="cw-number-tag">01</span></div><p className="cw-dash-description">Moves existing sandbox wallet balance only. No cash or bank payment is involved.</p><form onSubmit={send} className="cw-transfer-form"><label>Recipient handle<input required value={recipient} onChange={e=>setRecipient(e.target.value)} placeholder="friend_handle"/></label><label>Amount ({wallet?.currency??"INR"})<input required type="number" min="0.01" max="1000000" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)}/></label><label>Note (optional)<input maxLength={140} value={note} onChange={e=>setNote(e.target.value)} placeholder="What is it for?"/></label>{error&&<p role="alert" className="cw-form-error">{error}</p>}{success&&<p role="status" className="cw-form-success">{success}</p>}<button disabled={busy} className="cw-btn cw-btn-primary cw-transfer-submit">{busy?"Processing…":"Send demo transfer"}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10" stroke="currentColor" strokeWidth="1.6" fill="none"/></svg></button></form></section>
+   <section id="activity" className="cw-dash-activity"><div className="cw-dash-section-head"><div><p className="cw-eyebrow">ACCOUNT HISTORY</p><h2>Recent activity</h2></div><span className="cw-number-tag">25 MAX</span></div>{transfers.length===0?<div className="cw-empty-activity"><b>No transfers yet</b><p>Your demo activity will appear here when you make a sandbox transfer.</p></div>:<ul>{transfers.map(t=>{const outgoing=t.sender_id===userId;return <li key={t.id}><div className="cw-activity-symbol">{outgoing?"−":"+"}</div><div className="cw-activity-detail"><b>{outgoing?"Sent to":"Received from"} @{profiles[outgoing?t.recipient_id:t.sender_id]??"Cent user"}</b><small>{new Date(t.created_at).toLocaleString()}{t.note?" · "+t.note:""}</small></div><strong className={outgoing?"":"received"}>{outgoing?"−":"+"}{new Intl.NumberFormat("en-IN",{style:"currency",currency:t.currency}).format(Number(t.amount))}</strong></li>})}</ul>}</section>
+   <p className="cw-dash-footnote">Cent is currently a sandbox product. Wallet balances are not cash, cannot be withdrawn, and do not represent real funds. <Link href="/">Learn more</Link></p>
+  </div>
+ </main>;
 }

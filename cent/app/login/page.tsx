@@ -1,94 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {useEffect,useState} from "react";
 import Link from "next/link";
-import { getSupabase } from "../../lib/supabase";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== "undefined" ? window.location.origin : "https://cent-fkq1.onrender.com");
-const confirmationRedirect = (siteUrl.endsWith("/") ? siteUrl.slice(0, -1) : siteUrl) + "/login";
-
-export default function LoginPage() {
-  const [mode, setMode] = useState<"signin" | "signup">("signup");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [handle, setHandle] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [resending, setResending] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    getSupabase().auth.getUser().then(({ data }) => {
-      if (active && data.user) window.location.replace("/dashboard");
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, []);
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(""); setMessage("");
-    try {
-      const supabase = getSupabase();
-      if (mode === "signup") {
-        if (!/^[a-zA-Z0-9_]{3,24}$/.test(handle)) throw new Error("Handle must be 3–24 letters, numbers or underscores.");
-        const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: { data: { handle: handle.toLowerCase() }, emailRedirectTo: confirmationRedirect }
-        });
-        if (error) throw error;
-        if (!data.session) {
-          setMessage("If this is a new account, a confirmation email has been requested. If you already registered, use Resend confirmation below. Check spam and promotions too.");
-        } else {
-          window.location.href = "/dashboard";
-        }
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw error;
-        window.location.href = "/dashboard";
-      }
-    } catch (e) { setError(e instanceof Error ? e.message : "Unable to continue."); }
-    finally { setBusy(false); }
-  }
-
-  async function resendConfirmation() {
-    if (!email.trim()) { setError("Enter your email address first."); return; }
-    setResending(true); setError(""); setMessage("");
-    try {
-      const { error } = await getSupabase().auth.resend({
-        type: "signup",
-        email: email.trim(),
-        options: { emailRedirectTo: confirmationRedirect }
-      });
-      if (error) throw error;
-      setMessage("If the account exists and still needs confirmation, Supabase has accepted the resend request. Check your inbox, spam and promotions.");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to resend confirmation email.");
-    } finally {
-      setResending(false);
-    }
-  }
-
-  return <main className="mx-auto flex min-h-[calc(100vh-72px)] max-w-6xl items-center justify-center px-5 py-12">
-    <section className="w-full max-w-md rounded-3xl border border-[#e7e7e7] bg-white p-7 shadow-xl shadow-slate-200/60 sm:p-9">
-      <p className="text-xs font-bold uppercase tracking-[.2em] text-[#171717]">Your money space</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#171717]">{mode === "signup" ? "Create your Cent account" : "Welcome back"}</h1>
-      <p className="mt-2 text-sm leading-6 text-[#777]">Secure account access for Cent’s demo wallet experience.</p>
-      <div className="mt-6 grid grid-cols-2 rounded-xl bg-[#f4f4f4] p-1 text-sm font-semibold">
-        <button type="button" onClick={() => { setMode("signup"); setError(""); setMessage(""); }} className={mode === "signup" ? "rounded-lg bg-white py-2.5 text-[#171717] shadow-sm" : "py-2.5 text-[#777]"}>Sign up</button>
-        <button type="button" onClick={() => { setMode("signin"); setError(""); setMessage(""); }} className={mode === "signin" ? "rounded-lg bg-white py-2.5 text-[#171717] shadow-sm" : "py-2.5 text-[#777]"}>Sign in</button>
-      </div>
-      <form onSubmit={submit} className="mt-6 space-y-4">
-        {mode === "signup" && <label className="block text-sm font-medium text-[#444]">Public handle<div className="mt-2 flex items-center rounded-xl border border-[#e7e7e7] px-3"><span className="text-[#999]">@</span><input required minLength={3} maxLength={24} value={handle} onChange={e => setHandle(e.target.value)} placeholder="yourhandle" className="w-full bg-transparent px-2 py-3 outline-none" /></div></label>}
-        <label className="block text-sm font-medium text-[#444]">Email<input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-[#e7e7e7] px-4 py-3 outline-none focus:border-[#b8df2c]" /></label>
-        <label className="block text-sm font-medium text-[#444]">Password<input required type="password" minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#e7e7e7] px-4 py-3 outline-none focus:border-[#b8df2c]" /></label>
-        {mode === "signin" && <div className="text-right"><Link href="/forgot-password" className="text-sm font-semibold text-[#171717] hover:underline">Forgot password?</Link></div>}
-        {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        {message && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
-        <button disabled={busy} className="w-full rounded-md bg-[#171717] py-3.5 text-sm font-semibold text-white transition hover:bg-[#333] disabled:opacity-50">{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
-      </form>
-      <button type="button" disabled={resending} onClick={resendConfirmation} className="mt-3 w-full rounded-full border border-[#e7e7e7] py-3 text-sm font-semibold text-[#444] hover:bg-slate-50 disabled:opacity-50">{resending ? "Sending…" : "Resend confirmation email"}</button>
-      <p className="mt-5 text-center text-xs leading-5 text-[#999]">No real-money payments are available. <Link href="/" className="text-[#171717] hover:underline">Back to Cent</Link></p>
-    </section>
-  </main>;
+import Image from "next/image";
+import {getSupabase} from "../../lib/supabase";
+const siteUrl=process.env.NEXT_PUBLIC_SITE_URL||(typeof window!=="undefined"?window.location.origin:"https://cent-fkq1.onrender.com");
+const confirmationRedirect=(siteUrl.endsWith("/")?siteUrl.slice(0,-1):siteUrl)+"/login";
+export default function LoginPage(){
+ const[mode,setMode]=useState<"signin"|"signup">("signup");const[email,setEmail]=useState("");const[password,setPassword]=useState("");const[handle,setHandle]=useState("");const[busy,setBusy]=useState(false);const[resending,setResending]=useState(false);const[message,setMessage]=useState("");const[error,setError]=useState("");
+ useEffect(()=>{let active=true;getSupabase().auth.getUser().then(({data})=>{if(active&&data.user)window.location.replace("/dashboard");}).catch(()=>undefined);return()=>{active=false;};},[]);
+ async function submit(event:React.FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");setMessage("");try{const supabase=getSupabase();if(mode==="signup"){if(!/^[a-zA-Z0-9_]{3,24}$/.test(handle))throw new Error("Handle must be 3–24 letters, numbers or underscores.");const{data,error}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{handle:handle.toLowerCase()},emailRedirectTo:confirmationRedirect}});if(error)throw error;if(!data.session)setMessage("If this is a new account, a confirmation email has been requested. Check your inbox and spam folder.");else window.location.href="/dashboard";}else{const{error}=await supabase.auth.signInWithPassword({email:email.trim(),password});if(error)throw error;window.location.href="/dashboard";}}catch(e){setError(e instanceof Error?e.message:"Unable to continue.");}finally{setBusy(false);}}
+ async function resendConfirmation(){if(!email.trim()){setError("Enter your email address first.");return;}setResending(true);setError("");setMessage("");try{const{error}=await getSupabase().auth.resend({type:"signup",email:email.trim(),options:{emailRedirectTo:confirmationRedirect}});if(error)throw error;setMessage("If the account exists and still needs confirmation, the resend request has been accepted.");}catch(e){setError(e instanceof Error?e.message:"Unable to resend confirmation email.");}finally{setResending(false);}}
+ return <main className="cw-auth-wrap cw-container"><section className="cw-auth-card"><div className="cw-auth-form"><Link href="/" className="cw-auth-brand"><Image src="/cent-mark.svg" alt="" width={35} height={35}/>cent</Link><p className="cw-eyebrow">YOUR CENT ACCOUNT</p><h1>{mode==="signup"?"Start with clarity.":"Welcome back."}</h1><p className="cw-auth-intro">Secure account access for your Cent sandbox experience.</p><div className="cw-auth-tabs"><button type="button" onClick={()=>{setMode("signup");setError("");setMessage("");}} className={mode==="signup"?"active":""}>Create account</button><button type="button" onClick={()=>{setMode("signin");setError("");setMessage("");}} className={mode==="signin"?"active":""}>Sign in</button></div><form onSubmit={submit} className="cw-auth-fields">{mode==="signup"&&<label>Public handle<div className="cw-input-prefix"><span>@</span><input required minLength={3} maxLength={24} value={handle} onChange={e=>setHandle(e.target.value)} placeholder="yourhandle"/></div></label>}<label>Email<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input required type="password" minLength={8} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>{mode==="signin"&&<div className="cw-auth-forgot"><Link href="/forgot-password">Forgot password?</Link></div>}{error&&<p role="alert" className="cw-form-error">{error}</p>}{message&&<p role="status" className="cw-form-success">{message}</p>}<button disabled={busy} className="cw-btn cw-btn-primary cw-auth-submit">{busy?"Please wait…":mode==="signup"?"Create account":"Sign in"}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10" stroke="currentColor" strokeWidth="1.6" fill="none"/></svg></button></form><button type="button" disabled={resending} onClick={resendConfirmation} className="cw-resend">{resending?"Sending…":"Resend confirmation email"}</button><p className="cw-auth-disclaimer">No real-money payments are available. <Link href="/">Back to Cent</Link></p></div><aside className="cw-auth-visual"><p className="cw-eyebrow">A MORE CONSIDERED EXPERIENCE</p><h2>Simple by design.<br/>Clear at every step.</h2><div className="cw-auth-visual-bottom"><span>01 / CENT ACCOUNT</span><p>One clear place to understand your sandbox wallet and demo activity.</p></div><div className="cw-auth-visual-mark">cent</div></aside></section></main>;
 }

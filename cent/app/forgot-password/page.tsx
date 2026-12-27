@@ -1,42 +1,4 @@
 "use client";
-
-import { useState } from "react";
-import Link from "next/link";
-import { getSupabase } from "../../lib/supabase";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://cent-fkq1.onrender.com";
-
-export default function ForgotPasswordPage() {
-  const [email,setEmail]=useState("");
-  const [busy,setBusy]=useState(false);
-  const [message,setMessage]=useState("");
-  const [error,setError]=useState("");
-
-  async function submit(event:React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(""); setMessage("");
-    try {
-      const {error}=await getSupabase().auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: (siteUrl.endsWith("/") ? siteUrl.slice(0, -1) : siteUrl) + "/reset-password"
-      });
-      if(error) throw error;
-      setMessage("If an account exists for this address, a password-reset email has been requested. Check spam and promotions too.");
-    } catch(e) {
-      setError(e instanceof Error ? e.message : "Unable to request a password reset.");
-    } finally { setBusy(false); }
-  }
-
-  return <main className="mx-auto flex min-h-[calc(100vh-72px)] max-w-6xl items-center justify-center px-5 py-12">
-    <section className="w-full max-w-md rounded-3xl border border-[#e7e7e7] bg-white p-7 shadow-xl shadow-slate-200/60 sm:p-9">
-      <p className="text-xs font-bold uppercase tracking-[.2em] text-[#171717]">Account recovery</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#171717]">Reset your password</h1>
-      <p className="mt-2 text-sm leading-6 text-[#777]">Enter your account email and we’ll request a secure reset link.</p>
-      <form onSubmit={submit} className="mt-6 space-y-4">
-        <label className="block text-sm font-medium text-[#444]">Email<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-[#e7e7e7] px-4 py-3 outline-none focus:border-[#b8df2c]"/></label>
-        {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        {message && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
-        <button disabled={busy} className="w-full rounded-md bg-[#171717] py-3.5 text-sm font-semibold text-white hover:bg-[#333] disabled:opacity-50">{busy?"Sending…":"Send reset link"}</button>
-      </form>
-      <p className="mt-5 text-center text-sm"><Link href="/login" className="font-semibold text-[#171717] hover:underline">Back to sign in</Link></p>
-    </section>
-  </main>;
-}
+import {useState} from "react";import Link from "next/link";import Image from "next/image";import {getSupabase} from "../../lib/supabase";
+const siteUrl=process.env.NEXT_PUBLIC_SITE_URL||"https://cent-fkq1.onrender.com";
+export default function ForgotPasswordPage(){const[email,setEmail]=useState("");const[busy,setBusy]=useState(false);const[message,setMessage]=useState("");const[error,setError]=useState("");async function submit(event:React.FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");setMessage("");try{const{error}=await getSupabase().auth.resetPasswordForEmail(email.trim(),{redirectTo:(siteUrl.endsWith("/")?siteUrl.slice(0,-1):siteUrl)+"/reset-password"});if(error)throw error;setMessage("If an account exists for this address, a password-reset email has been requested. Check spam too.");}catch(e){setError(e instanceof Error?e.message:"Unable to request a password reset.");}finally{setBusy(false);}}return <main className="cw-auth-wrap cw-container"><section className="cw-auth-card"><div className="cw-auth-form"><Link href="/" className="cw-auth-brand"><Image src="/cent-mark.svg" alt="" width={35} height={35}/>cent</Link><p className="cw-eyebrow">ACCOUNT RECOVERY</p><h1>Reset your password.</h1><p className="cw-auth-intro">Enter your account email and we’ll request a secure reset link.</p><form onSubmit={submit} className="cw-auth-fields cw-recovery-form"><label>Email<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>{error&&<p role="alert" className="cw-form-error">{error}</p>}{message&&<p role="status" className="cw-form-success">{message}</p>}<button disabled={busy} className="cw-btn cw-btn-primary cw-auth-submit">{busy?"Sending…":"Send reset link"}</button></form><p className="cw-auth-disclaimer"><Link href="/login">Back to sign in</Link></p></div><aside className="cw-auth-visual"><p className="cw-eyebrow">ACCOUNT ACCESS</p><h2>Your account.<br/>Your control.</h2><div className="cw-auth-visual-bottom"><span>SECURE ACCOUNT RECOVERY</span><p>Use the link sent to your registered email to choose a new password.</p></div><div className="cw-auth-visual-mark">cent</div></aside></section></main>}
