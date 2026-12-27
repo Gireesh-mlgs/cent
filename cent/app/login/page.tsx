@@ -19,7 +19,7 @@ export default function LoginPage() {
       const supabase = getSupabase();
       if (mode === "signup") {
         if (!/^[a-zA-Z0-9_]{3,24}$/.test(handle)) throw new Error("Handle must be 3–24 letters, numbers or underscores.");
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { handle: handle.toLowerCase() } } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { handle: handle.toLowerCase() }, emailRedirectTo: `${window.location.origin}/login` } });
         if (error) throw error;
         if (!data.session) setMessage("Account created. Check your email to confirm your address, then sign in.");
         else window.location.href = "/dashboard";
