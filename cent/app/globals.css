@@ -1,5 +1,5 @@
-@import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
 @import "./cent-web.css";
 :root{color-scheme:light;--background:#fff;--foreground:#171717;--cent-accent:#d4ff36;--cent-muted:#666;--cent-border:#e6e6e6}
 @theme inline{--color-background:var(--background);--color-foreground:var(--foreground);--font-sans:'Inter',sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,monospace}
