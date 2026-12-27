@@ -70,25 +70,25 @@ export default function LoginPage() {
   }
 
   return <main className="mx-auto flex min-h-[calc(100vh-72px)] max-w-6xl items-center justify-center px-5 py-12">
-    <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-200/60 sm:p-9">
-      <p className="text-xs font-bold uppercase tracking-[.2em] text-blue-600">Your money space</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">{mode === "signup" ? "Create your Cent account" : "Welcome back"}</h1>
-      <p className="mt-2 text-sm leading-6 text-slate-500">Secure account access for Cent’s demo wallet experience.</p>
-      <div className="mt-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-semibold">
-        <button type="button" onClick={() => { setMode("signup"); setError(""); setMessage(""); }} className={mode === "signup" ? "rounded-lg bg-white py-2.5 text-slate-950 shadow-sm" : "py-2.5 text-slate-500"}>Sign up</button>
-        <button type="button" onClick={() => { setMode("signin"); setError(""); setMessage(""); }} className={mode === "signin" ? "rounded-lg bg-white py-2.5 text-slate-950 shadow-sm" : "py-2.5 text-slate-500"}>Sign in</button>
+    <section className="w-full max-w-md rounded-3xl border border-[#e7e7e7] bg-white p-7 shadow-xl shadow-slate-200/60 sm:p-9">
+      <p className="text-xs font-bold uppercase tracking-[.2em] text-[#171717]">Your money space</p>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#171717]">{mode === "signup" ? "Create your Cent account" : "Welcome back"}</h1>
+      <p className="mt-2 text-sm leading-6 text-[#777]">Secure account access for Cent’s demo wallet experience.</p>
+      <div className="mt-6 grid grid-cols-2 rounded-xl bg-[#f4f4f4] p-1 text-sm font-semibold">
+        <button type="button" onClick={() => { setMode("signup"); setError(""); setMessage(""); }} className={mode === "signup" ? "rounded-lg bg-white py-2.5 text-[#171717] shadow-sm" : "py-2.5 text-[#777]"}>Sign up</button>
+        <button type="button" onClick={() => { setMode("signin"); setError(""); setMessage(""); }} className={mode === "signin" ? "rounded-lg bg-white py-2.5 text-[#171717] shadow-sm" : "py-2.5 text-[#777]"}>Sign in</button>
       </div>
       <form onSubmit={submit} className="mt-6 space-y-4">
-        {mode === "signup" && <label className="block text-sm font-medium text-slate-700">Public handle<div className="mt-2 flex items-center rounded-xl border border-slate-200 px-3"><span className="text-slate-400">@</span><input required minLength={3} maxLength={24} value={handle} onChange={e => setHandle(e.target.value)} placeholder="yourhandle" className="w-full bg-transparent px-2 py-3 outline-none" /></div></label>}
-        <label className="block text-sm font-medium text-slate-700">Email<input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500" /></label>
-        <label className="block text-sm font-medium text-slate-700">Password<input required type="password" minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500" /></label>
-        {mode === "signin" && <div className="text-right"><Link href="/forgot-password" className="text-sm font-semibold text-blue-600 hover:underline">Forgot password?</Link></div>}
+        {mode === "signup" && <label className="block text-sm font-medium text-[#444]">Public handle<div className="mt-2 flex items-center rounded-xl border border-[#e7e7e7] px-3"><span className="text-[#999]">@</span><input required minLength={3} maxLength={24} value={handle} onChange={e => setHandle(e.target.value)} placeholder="yourhandle" className="w-full bg-transparent px-2 py-3 outline-none" /></div></label>}
+        <label className="block text-sm font-medium text-[#444]">Email<input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-[#e7e7e7] px-4 py-3 outline-none focus:border-[#b8df2c]" /></label>
+        <label className="block text-sm font-medium text-[#444]">Password<input required type="password" minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#e7e7e7] px-4 py-3 outline-none focus:border-[#b8df2c]" /></label>
+        {mode === "signin" && <div className="text-right"><Link href="/forgot-password" className="text-sm font-semibold text-[#171717] hover:underline">Forgot password?</Link></div>}
         {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {message && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
-        <button disabled={busy} className="w-full rounded-full bg-blue-600 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50">{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
+        <button disabled={busy} className="w-full rounded-md bg-[#171717] py-3.5 text-sm font-semibold text-white transition hover:bg-[#333] disabled:opacity-50">{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
       </form>
-      <button type="button" disabled={resending} onClick={resendConfirmation} className="mt-3 w-full rounded-full border border-slate-200 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{resending ? "Sending…" : "Resend confirmation email"}</button>
-      <p className="mt-5 text-center text-xs leading-5 text-slate-400">No real-money payments are available. <Link href="/" className="text-blue-600 hover:underline">Back to Cent</Link></p>
+      <button type="button" disabled={resending} onClick={resendConfirmation} className="mt-3 w-full rounded-full border border-[#e7e7e7] py-3 text-sm font-semibold text-[#444] hover:bg-slate-50 disabled:opacity-50">{resending ? "Sending…" : "Resend confirmation email"}</button>
+      <p className="mt-5 text-center text-xs leading-5 text-[#999]">No real-money payments are available. <Link href="/" className="text-[#171717] hover:underline">Back to Cent</Link></p>
     </section>
   </main>;
 }

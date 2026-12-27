@@ -1,58 +1,86 @@
-# 💸 Cent
+# Cent
 
-**Cent** is an early-stage fintech project focused on simplifying money transfers, with a vision inspired by the ease of UPI-style payments for global and cross-border transactions.
+**Money moves. Borders don't.**
 
-The goal of Cent is to explore how international payments can become faster, simpler, and more accessible through modern technology.
+Cent is a money-movement product prototype exploring a clearer, more approachable transfer experience. The current web app includes account authentication, public handles, INR sandbox wallets, a transfer calculator and database-backed demo transfers.
 
----
+> **Sandbox notice:** Cent is not a licensed payment service. Wallet balances are not cash, cannot be withdrawn and do not represent real funds. No real-money payments or bank transfers are available.
 
-## 🚀 Project Vision
+## Live app
 
-Sending money internationally is often slow, expensive, and complex.  
-Cent aims to rethink this experience by focusing on:
+- Web: https://cent-fkq1.onrender.com
+- Source: https://github.com/Gireesh-mlgs/cent
+- UI reference: https://github.com/Gireesh-mlgs/cent-web
 
-- Simplicity in user experience  
-- Faster transaction flows  
-- Reduced friction in cross-border payments  
-- Scalable and modern system design  
+## Current features
 
----
+- Email/password registration and sign-in with Supabase Auth.
+- Email confirmation resend and password recovery.
+- Public Cent handles and zero-balance INR sandbox wallets.
+- Atomic demo transfers between existing sandbox balances.
+- Recent transfer activity and wallet balance display.
+- Responsive landing, account and dashboard interfaces.
 
-## 🛠️ Current Status
+## Architecture
 
-⚠️ **Early Development / Experimental Stage**
+- **Frontend:** Next.js App Router, React, TypeScript, Tailwind CSS.
+- **Authentication and data:** Supabase Auth and PostgreSQL with row-level security.
+- **Backend:** Node.js/TypeScript service foundation under `cent/backend`.
+- **Hosting:** Render.
 
-- Core idea and structure in progress  
-- Features are under active development  
-- APIs, payment flows, and integrations are subject to change  
-
----
-
-## 📌 Planned Features
-
-- Simple money transfer flow  
-- UPI-inspired user experience  
-- Secure transaction handling  
-- Support for cross-border payments  
-- Scalable backend architecture  
-
----
-
-## 🧑‍💻 Tech Stack (Planned / In Use)
-
-- Frontend: Modern web framework (React / Next.js)
-- Backend: Node.js / API-based architecture
-- Database: Relational / NoSQL (TBD)
-- Authentication & Security: Industry-standard practices
-- Payments: Research & experimentation phase
-
----
-
-## 📂 Project Structure
+## Repository layout
 
 ```text
-cent/
-├── frontend/
-├── backend/
-├── docs/
-├── README.md
+.
+├── .github/workflows/       # Backend CI
+├── cent/
+│   ├── app/                 # Next.js routes and styles
+│   ├── backend/              # Node.js API service and tests
+│   ├── components/           # Shared UI components
+│   ├── lib/                  # Supabase client/session helpers
+│   └── supabase/migrations/  # Database schema and policies
+├── render.yaml
+└── README.md
+```
+
+## Run locally
+
+Requirements: Node.js 22+ and npm.
+
+```bash
+cd cent
+npm ci
+npm run dev
+```
+
+Create `.env.local` inside `cent/`:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Then open http://localhost:3000.
+
+## Quality checks
+
+```bash
+npm run lint
+npm run build
+```
+
+## Supabase setup
+
+1. Apply `cent/supabase/migrations/20261227120000_cent_wallets.sql`.
+2. Configure the Supabase Auth Site URL and allowed redirect URLs for the deployed domain.
+3. Configure custom SMTP for confirmation and recovery emails to arbitrary users.
+4. Keep row-level security enabled. Never expose a service-role key in browser configuration.
+
+## Deployment
+
+The Render frontend uses the `main` branch with `cent/` as its root directory. Render auto-deploys new commits. Required browser-safe environment variables are `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL`.
+
+## Before real-money launch
+
+Real payments require a regulated payment provider, appropriate licensing and compliance review, KYC/AML controls, fraud prevention, reconciliation, disputes/refunds, security testing, incident response and operational monitoring. Demo wallet functionality must not be represented as real funds.

@@ -27,18 +27,18 @@ export default function ResetPasswordPage() {
   }
 
   return <main className="mx-auto flex min-h-[calc(100vh-72px)] max-w-6xl items-center justify-center px-5 py-12">
-    <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-200/60 sm:p-9">
-      <p className="text-xs font-bold uppercase tracking-[.2em] text-blue-600">Account recovery</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">Choose a new password</h1>
-      <p className="mt-2 text-sm leading-6 text-slate-500">Use at least 8 characters.</p>
+    <section className="w-full max-w-md rounded-3xl border border-[#e7e7e7] bg-white p-7 shadow-xl shadow-slate-200/60 sm:p-9">
+      <p className="text-xs font-bold uppercase tracking-[.2em] text-[#171717]">Account recovery</p>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#171717]">Choose a new password</h1>
+      <p className="mt-2 text-sm leading-6 text-[#777]">Use at least 8 characters.</p>
       <form onSubmit={submit} className="mt-6 space-y-4">
-        <label className="block text-sm font-medium text-slate-700">New password<input required minLength={8} type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"/></label>
-        <label className="block text-sm font-medium text-slate-700">Confirm new password<input required minLength={8} type="password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"/></label>
+        <label className="block text-sm font-medium text-[#444]">New password<input required minLength={8} type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-[#e7e7e7] px-4 py-3 outline-none focus:border-[#b8df2c]"/></label>
+        <label className="block text-sm font-medium text-[#444]">Confirm new password<input required minLength={8} type="password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} className="mt-2 w-full rounded-xl border border-[#e7e7e7] px-4 py-3 outline-none focus:border-[#b8df2c]"/></label>
         {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {message && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
-        <button disabled={busy} className="w-full rounded-full bg-blue-600 py-3.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{busy?"Updating…":"Update password"}</button>
+        <button disabled={busy} className="w-full rounded-md bg-[#171717] py-3.5 text-sm font-semibold text-white hover:bg-[#333] disabled:opacity-50">{busy?"Updating…":"Update password"}</button>
       </form>
-      {message && <p className="mt-5 text-center text-sm"><Link href="/login" className="font-semibold text-blue-600 hover:underline">Go to sign in</Link></p>}
+      {message && <p className="mt-5 text-center text-sm"><Link href="/login" className="font-semibold text-[#171717] hover:underline">Go to sign in</Link></p>}
     </section>
   </main>;
 }
