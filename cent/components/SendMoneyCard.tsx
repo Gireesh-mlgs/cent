@@ -17,7 +17,7 @@ export default function SendMoneyCard() {
   const receiveAmount = safeAmount > 0 ? (amountAfterFee * exchangeRate).toFixed(2) : "0.00";
 
   return (
-    <div className="space-y-6 rounded-[1.6rem] border border-[#e7e7e7] bg-white p-6 shadow-[0_28px_90px_rgba(20,20,20,0.10)] sm:p-8">
+    <div className="cw-send-card space-y-6 rounded-[1.6rem] border border-[#e7e7e7] bg-white p-6 shadow-[0_28px_90px_rgba(20,20,20,0.10)] sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div><p className="text-[10px] font-extrabold tracking-[.2em] text-[#999]">TRANSFER PREVIEW</p><h2 className="mt-2 text-2xl font-semibold tracking-[-.05em] text-[#171717]">Send money</h2><p className="mt-1 text-sm text-[#777]">See the numbers before you move.</p></div>
         <span className="shrink-0 rounded-sm bg-[#f4ffd5] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.12em] text-[#44550b]">Demo</span>
