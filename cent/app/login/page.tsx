@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getSupabase } from "../../lib/supabase";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== "undefined" ? window.location.origin : "https://cent-fkq1.onrender.com");
+const confirmationRedirect = `${siteUrl.replace(/\\/$/, "")}/login`;
 
 export default function LoginPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signup");
@@ -10,8 +13,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [handle, setHandle] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getSupabase().auth.getUser().then(({ data }) => {
+      if (active && data.user) window.location.replace("/dashboard");
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setMessage("");
@@ -19,17 +31,42 @@ export default function LoginPage() {
       const supabase = getSupabase();
       if (mode === "signup") {
         if (!/^[a-zA-Z0-9_]{3,24}$/.test(handle)) throw new Error("Handle must be 3–24 letters, numbers or underscores.");
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { handle: handle.toLowerCase() }, emailRedirectTo: `${window.location.origin}/login` } });
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { data: { handle: handle.toLowerCase() }, emailRedirectTo: confirmationRedirect }
+        });
         if (error) throw error;
-        if (!data.session) setMessage("Account created. Check your email to confirm your address, then sign in.");
-        else window.location.href = "/dashboard";
+        if (!data.session) {
+          setMessage("If this is a new account, a confirmation email has been requested. If you already registered, use Resend confirmation below. Check spam and promotions too.");
+        } else {
+          window.location.href = "/dashboard";
+        }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         window.location.href = "/dashboard";
       }
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to continue."); }
     finally { setBusy(false); }
+  }
+
+  async function resendConfirmation() {
+    if (!email.trim()) { setError("Enter your email address first."); return; }
+    setResending(true); setError(""); setMessage("");
+    try {
+      const { error } = await getSupabase().auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: confirmationRedirect }
+      });
+      if (error) throw error;
+      setMessage("If the account exists and still needs confirmation, Supabase has accepted the resend request. Check your inbox, spam and promotions.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to resend confirmation email.");
+    } finally {
+      setResending(false);
+    }
   }
 
   return <main className="mx-auto flex min-h-[calc(100vh-72px)] max-w-6xl items-center justify-center px-5 py-12">
@@ -49,6 +86,7 @@ export default function LoginPage() {
         {message && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}
         <button disabled={busy} className="w-full rounded-full bg-blue-600 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50">{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</button>
       </form>
+      <button type="button" disabled={resending} onClick={resendConfirmation} className="mt-3 w-full rounded-full border border-slate-200 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{resending ? "Sending…" : "Resend confirmation email"}</button>
       <p className="mt-5 text-center text-xs leading-5 text-slate-400">No real-money payments are available. <Link href="/" className="text-blue-600 hover:underline">Back to Cent</Link></p>
     </section>
   </main>;
