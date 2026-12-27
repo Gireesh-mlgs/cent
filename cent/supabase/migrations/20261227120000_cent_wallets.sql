@@ -47,8 +47,13 @@ begin
 
   insert into public.profiles(id, handle)
   values (new.id, requested_handle)
-  on conflict (handle) do update
-    set handle = 'user_' || substr(replace(new.id::text, '-', ''), 1, 12);
+  on conflict (handle) do nothing;
+
+  if not found then
+    insert into public.profiles(id, handle)
+    values (new.id, 'user_' || substr(replace(new.id::text, '-', ''), 1, 12))
+    on conflict (id) do nothing;
+  end if;
 
   insert into public.wallets(user_id, currency, balance)
   values (new.id, 'INR', 0)
