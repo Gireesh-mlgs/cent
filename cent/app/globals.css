@@ -1,35 +1,44 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
   color-scheme: light;
   --background: #ffffff;
-  --foreground: #0f172a;
+  --foreground: #171717;
+  --cent-accent: #d4ff36;
+  --cent-accent-hover: #bde62b;
+  --cent-muted: #686868;
+  --cent-border: #e7e7e7;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
   min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+::selection { background: var(--cent-accent); color: #111; }
 
-::selection {
-  background: #dbeafe;
-  color: #1e3a8a;
-}
+/* Cent-web visual language: clean white surfaces, ink typography and lime accents. */
+.bg-blue-600 { background-color: #171717 !important; }
+.bg-blue-700, .hover\\:bg-blue-700:hover { background-color: #333 !important; }
+.text-blue-600, .text-blue-700 { color: #171717 !important; }
+.bg-blue-50, .bg-blue-50\\/70 { background-color: #f6ffd8 !important; }
+.border-blue-100 { border-color: #e5f2b5 !important; }
+.hover\\:text-blue-600:hover { color: #171717 !important; }
+.focus\\:border-blue-500:focus { border-color: #b8df2c !important; }
+.focus\\:ring-blue-500:focus { --tw-ring-color: #d4ff36 !important; }
+.shadow-blue-100 { --tw-shadow-color: rgb(212 255 54 / 0.18) !important; }
+
+button, input, select { font: inherit; }
+a { transition: color .2s ease, background-color .2s ease, border-color .2s ease; }
