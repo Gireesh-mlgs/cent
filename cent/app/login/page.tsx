@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getSupabase } from "../../lib/supabase";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== "undefined" ? window.location.origin : "https://cent-fkq1.onrender.com");
-const confirmationRedirect = `${siteUrl.replace(/\\/$/, "")}/login`;
+const confirmationRedirect = (siteUrl.endsWith("/") ? siteUrl.slice(0, -1) : siteUrl) + "/login";
 
 export default function LoginPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signup");
