@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
     event.preventDefault(); setBusy(true); setError(""); setMessage("");
     try {
       const {error}=await getSupabase().auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${siteUrl.replace(/\\/$/,"")}/reset-password`
+        redirectTo: (siteUrl.endsWith("/") ? siteUrl.slice(0, -1) : siteUrl) + "/reset-password"
       });
       if(error) throw error;
       setMessage("If an account exists for this address, a password-reset email has been requested. Check spam and promotions too.");
