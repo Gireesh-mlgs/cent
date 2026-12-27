@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cent
 
-## Getting Started
+Cent is a Next.js money-movement product prototype. The current deployed version provides account registration/sign-in, an INR sandbox wallet, public handles, and a database-backed demo transfer history.
 
-First, run the development server:
+**Important:** Cent is not a licensed payment service. Wallet balances are test data only; there are no deposits, withdrawals, cards, bank connections, or real-money transfers.
+
+## Local development
+
+Requirements: Node.js 22+ and npm.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open http://localhost:3000.
 
-## Learn More
+## Supabase setup
 
-To learn more about Next.js, take a look at the following resources:
+1. Create/restore the Supabase project.
+2. Apply `supabase/migrations/20261227120000_cent_wallets.sql`.
+3. Set the Auth **Site URL** to the deployed app origin.
+4. Add the deployed app's `/login` URL to Auth **Redirect URLs** (for example `https://your-cent-domain.example/**`).
+5. Configure email confirmation and password security in Supabase Auth.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The migration creates profiles, zero-balance INR wallets, transfer history, row-level security policies, a user-creation trigger, and an atomic/idempotent sandbox transfer function. Do not disable RLS.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployed environment
 
-## Deploy on Vercel
+The Render frontend service requires:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Only the publishable key belongs in browser-visible configuration. Never put a Supabase secret/service-role key in a `NEXT_PUBLIC_*` variable.
+
+## Current scope and remaining production work
+
+- Account authentication and cookie-based session refresh.
+- Persistent profile and wallet records.
+- Transfers between existing sandbox balances, with atomic balance updates and idempotency.
+- Recent transfer history.
+- No user-facing test-credit minting; new wallets start at zero.
+
+Before handling real money, integrate a regulated payment provider and complete KYC/AML, fraud controls, reconciliation, dispute handling, compliance, security review, and operational monitoring. Do not treat demo wallet balances as funds.
